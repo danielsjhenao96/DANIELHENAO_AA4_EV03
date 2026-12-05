@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norte Cascos - Gestión de Clientes (Vue.js)</title>
+    <!-- Enlace a estilos propios -->
+    <link rel="stylesheet" href="estilos.css">
+    <!-- Importación oficial de Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <!-- Contenedor principal controlado por la aplicación Vue -->
+    <div id="app">
+        
+        <!-- COMPONENTE 1: Barra de navegación superior -->
+        <navbar-componente :titulo="nombreSistema"></navbar-componente>
+
+        <main class="contenedor">
+            <!-- Alerta dinámica para notificaciones de éxito o error -->
+            <div v-if="mensajeAlerta" :class="['alerta', tipoAlerta]">
+                {{ mensajeAlerta }}
+            </div>
+
+            <div class="rejilla-principal">
+                <!-- COMPONENTE 2: Formulario de registro y edición de clientes -->
+                <section class="tarjeta">
+                    <h2>{{ modoEdicion ? 'Editar Cliente' : 'Registrar Nuevo Cliente' }}</h2>
+                    
+                    <form @submit.prevent="guardarCliente" novalidate>
+                        <div class="campo">
+                            <label for="cedula">Cédula:</label>
+                            <input 
+                                type="text" 
+                                id="cedula" 
+                                v-model.trim="formulario.cedula" 
+                                placeholder="Ej: 1035440888"
+                                :disabled="modoEdicion">
+                        </div>
+
+                        <div class="campo">
+                            <label for="nombre">Nombre completo:</label>
+                            <input 
+                                type="text" 
+                                id="nombre" 
+                                v-model.trim="formulario.nombre" 
+                                placeholder="Ej: Laura Gómez">
+                        </div>
+
+                        <div class="campo">
+                            <label for="telefono">Teléfono:</label>
+                            <input 
+                                type="text" 
+                                id="telefono" 
+                                v-model.trim="formulario.telefono" 
+                                placeholder="Ej: 3158894422">
+                        </div>
+
+                        <div class="campo">
+                            <label for="correo">Correo electrónico:</label>
+                            <input 
+                                type="email" 
+                                id="correo" 
+                                v-model.trim="formulario.correo" 
+                                placeholder="Ej: laura@correo.com">
+                        </div>
+
+                        <div class="botones-formulario">
+                            <button type="submit" class="btn btn-primario">
+                                {{ modoEdicion ? 'Actualizar Datos' : 'Guardar Cliente' }}
+                            </button>
+                            <button 
+                                v-if="modoEdicion" 
+                                type="button" 
+                                class="btn btn-secundario" 
+                                @click="cancelarEdicion">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- COMPONENTE 3: Listado, búsqueda y acciones sobre clientes -->
+                <section class="tarjeta">
+                    <div class="cabecera-tabla">
+                        <h2>Clientes Registrados ({{ clientesFiltrados.length }})</h2>
+                        <input 
+                            type="text" 
+                            class="buscador" 
+                            v-model.trim="textoBusqueda" 
+                            placeholder="Buscar por nombre o cédula...">
+                    </div>
+
+                    <div class="tabla-responsiva">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cédula</th>
+                                    <th>Nombre</th>
+                                    <th>Teléfono</th>
+                                    <th>Correo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Renderizado dinámico de cada cliente con v-for -->
+                                <tr v-for="cliente in clientesFiltrados" :key="cliente.id">
+                                    <td>{{ cliente.cedula }}</td>
+                                    <td>{{ cliente.nombre }}</td>
+                                    <td>{{ cliente.telefono }}</td>
+                                    <td>{{ cliente.correo }}</td>
+                                    <td class="acciones">
+                                        <button class="btn-accion btn-editar" @click="cargarParaEditar(cliente)">
+                                            Editar
+                                        </button>
+                                        <button class="btn-accion btn-eliminar" @click="eliminarCliente(cliente.id)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Mensaje cuando no hay coincidencias -->
+                                <tr v-if="clientesFiltrados.length === 0">
+                                    <td colspan="5" class="sin-datos">No se encontraron clientes registrados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="pie-pagina">
+            <p>Norte Cascos © 2026 - Módulo Front-End desarrollado en Vue.js 3 | Aprendiz: Daniel Steven Jiménez Henao</p>
+        </footer>
+    </div>
+
+    <!-- Lógica de la aplicación en Vue.js -->
+    <script src="app.js"></script>
+</body>
+</html>
